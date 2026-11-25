@@ -114,7 +114,7 @@ class _StateRegister extends State<Register> {
         'passwordConfirm': passwordConfirm,
       });
 
-      print(_listUserRegisters);
+      // print(_listUserRegisters);
 
       if (!mounted) {
         return;
@@ -418,10 +418,10 @@ class _StateRegister extends State<Register> {
                         width: double.infinity,
                         child: TextButton(
                           onPressed: () {
-                            // Action de connexion
+                            Navigator.pushReplacementNamed(context, '/login');
                           },
                           child: Text(
-                            'Vous n\'avez pas un compte ? s\'inscrire',
+                            'Vous avez déjà un compte ? se connecter',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),

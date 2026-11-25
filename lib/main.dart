@@ -46,7 +46,9 @@ class MyApp extends StatelessWidget {
         '/login' : (context) => const Login(),
         '/register' : (context) => const Register(),
         '/home' :(context) => const MyHomePage(),
-        '/list' : (context) => ListTask(),
+        // '/list' : (context) => const ListTask(
+          
+        // ),
         '/test' : (context) => MyCustomForm(),
       },
     );

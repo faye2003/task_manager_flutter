@@ -1,166 +1,148 @@
-// import 'package:material_ui/material_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:gestionnary_task/pages/add_task.dart';
-// import 'package:gestionnary_task/pages/detail.dart';
-import 'package:gestionnary_task/pages/edit.dart';
+import 'package:gestionnary_task/pages/home.dart';
 
 enum Actions { delete, edit, share, archive, more }
 
-class Task {
-  final int id;
-  final String titre;
-  final String description;
-  final String statut;
-  final String propriety;
+class ListTask extends StatelessWidget {
+  final List<Task> tasks;
+  final Function() _openAddPage;
+  final Function(Task) onToggleStatus;
+  final Function() _filterTask;
+  final Function(int) _deleteTask;
+  final Function(Task, int) _navigateToEditTask;
 
-  Task({
-    required this.id,
-    required this.titre,
-    required this.description,
-    required this.propriety,
-    required this.statut,
+  const ListTask({
+    super.key,
+    required this.tasks,
+    required this._openAddPage,
+    required this.onToggleStatus,
+    required this._filterTask,
+    required this._deleteTask,
+    required this._navigateToEditTask,
   });
-}
-
-class ListTask extends StatefulWidget {
-  const ListTask({super.key});
-
-  @override
-  State<ListTask> createState() => _StateListTask();
-}
-
-class _StateListTask extends State<ListTask> {
-  final List<Map<String, dynamic>> _tasks = [
-    {
-      "id": 1,
-      'title': 'Apprendre les bases de Flutter',
-      'description': 'Ici une description sur les bases de Flutter',
-      'propriety': 'Avancement',
-      'statut': 'Terminée',
-    },
-    {
-      "id": 2,
-      'title': 'Apprendre les bases de Dart',
-      'description': 'Ici une description sur les bases de Dart',
-      'propriety': 'Avancement',
-      'statut': 'Terminée',
-    },
-  ];
-
-  List<Map<String, dynamic>> _filterListTasks = [];
-  final TextEditingController _searchText = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _filterListTasks = _tasks;
-    _searchText.addListener(_filterTask);
-
-  }
-
-  @override
-  void dispose() {
-    _searchText.dispose();
-    super.dispose();
-  }
-
-  void _filterTask () {
-    final lowerQuery = _searchText.text.toLowerCase();
-    setState(() {
-      _filterListTasks = _tasks.where((task) {
-        final title = task['title'].toString().toLowerCase();
-        return title.contains(lowerQuery);
-      }).toList();
-    });
-  }
-
-  Future<void> _openAddPage() async {
-    final result = await Navigator.push<Map<String, dynamic>>(
-      context,
-      MaterialPageRoute<Map<String, dynamic>>(
-        builder: (context) => const AddTask(),
-      ),
-    );
-
-    if (result != null) {
-      setState(() {
-        // Ajouter les données à ta liste
-        _filterListTasks.add(result);
-      });
-    }
-  }
-
-  // On your main/list page
-  Future<void> _navigateToEditTask(Map<String, dynamic> taskToEdit, int index) async {
-    final updatedTask = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => EditTask(task: taskToEdit)),
-    );
-
-    // Check if a result was returned
-    if (updatedTask != null && updatedTask is Map<String, dynamic>) {
-      setState(() {
-        // Option A: Update by index if known
-        _filterListTasks[index] = updatedTask;
-      });
-    }
-  }
-
-  // Méthode pour supprimer une tâche
-  Future<void> _deleteTask(int index) async {
-    // Récupérer le titre de tâche à supprimer
-    final result = _filterListTasks[index]['title'];
-    // Réécupérer la liste des tâches
-    final tasks = _filterListTasks;
-    // vérifier si le tâche existe == le titre n'est pas null
-    if (result != null) {
-      setState(() {
-        tasks.removeWhere((tasks) => tasks['title'] == result);
-      });
-    }
-  }
-
-  List<Map<String, dynamic>> searchTask(String query) {
-    final lowerQuery = query.toLowerCase();
-    return _tasks.where((task) {
-      final title = task['title'].toString().toLowerCase();
-      return title.contains(lowerQuery);
-    }).toList();
-  }
-
-  List<Map<String, dynamic>> filterTask (bool Function(Map<String, dynamic>) condition) {
-    return _tasks.where(condition).toList();
-  }
 
   @override
   Widget build(BuildContext context) {
+    final TextEditingController _searchText = TextEditingController();
+
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
-          controller: _searchText,
-          onSubmitted: (_) => _filterTask(),
-          decoration: InputDecoration(
-            labelText: 'Rechercher une tâche',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(20)),
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.onSecondary,
+        backgroundColor: Colors.white,
+        elevation: 0,
+        // Élimine l'espace par défaut à gauche pour aligner parfaitement l'avatar
+        titleSpacing: 16,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12.0),
+          child: CircleAvatar(
+            radius: 18,
+            backgroundColor: Colors.grey[300],
+            backgroundImage: const NetworkImage('https://unsplash.com'),
+          ),
+        ),// Espace entre l'avatar et la barre de recherche
+        title: SizedBox(
+          height: 40,
+          child: SearchBar(
+            controller: _searchText,
+            hintText: 'Recherche',
+            hintStyle: WidgetStateProperty.all(
+              TextStyle(color: Colors.grey[600], fontSize: 15),
+            ),
+            backgroundColor: WidgetStateProperty.all(
+              const Color(0xFFEDF3F8),
+            ), // Fond bleuté/gris LinkedIn
+            elevation: WidgetStateProperty.all(0),
+            shape: WidgetStateProperty.all(
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  12.0,
+                ), // Coins légèrement arrondis typiques de LinkedIn
               ),
             ),
-            prefixIcon: Icon(Icons.search),
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Icon(Icons.search, color: Colors.grey[700], size: 20),
+            ),
+            trailing: [
+              IconButton(
+                icon: Icon(
+                  Icons.qr_code_scanner,
+                  color: Colors.grey[700],
+                  size: 20,
+                ),
+                onPressed: () {
+                  // Action pour scanner un QR code
+                },
+              ),
+            ],
+            onTap: () {
+              // Ouvrir l'historique ou la page complète de recherche
+            },
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
         actions: [
-          IconButton(icon: const Icon(Icons.notifications), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.menu), onPressed: () {}),
+          IconButton(
+            icon: const Icon(
+              Icons.chat_bubble_outline,
+              color: Color(0xFF5E5E5E),
+            ),
+            onPressed: () {
+              // Action de messagerie
+            },
+          ),
+          const SizedBox(width: 4),
         ],
       ),
+      // appBar: AppBar(
+      //   elevation: 4,
+      //   title: SearchBar(
+      //     controller: _searchText,
+      //     onSubmitted: (_) => _filterTask(),
+      //     hintText: 'Rechercher une technologie...',
+      //     hintStyle: WidgetStateProperty.all(
+      //       const TextStyle(color: Colors.grey),
+      //     ),
+      //     leading: const Icon(Icons.search, color: Colors.blueAccent),
+      //     trailing: [
+      //       if (_searchText.text.isNotEmpty)
+      //         IconButton(
+      //           icon: const Icon(Icons.clear),
+      //           onPressed: () => _searchText.clear(),
+      //         ),
+      //     ],
+      // padding: const WidgetStatePropertyAll<EdgeInsets>(
+      //   EdgeInsets.symmetric(horizontal: 16.0),
+      // ),
+      // elevation: WidgetStateProperty.all(2.0),
+      // backgroundColor: WidgetStateProperty.all(Colors.white),
+      // shape: WidgetStateProperty.all(
+      //   RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+      // ),
+      // ),
+      // title: TextField(
+      //   controller: _searchText,
+      //   onSubmitted: (_) => _filterTask(),
+      //   decoration: InputDecoration(
+      //     labelText: 'Rechercher une tâche',
+      //     border: OutlineInputBorder(
+      //       borderRadius: BorderRadius.all(Radius.circular(20)),
+      //       borderSide: BorderSide(
+      //         color: Theme.of(context).colorScheme.onSecondary,
+      //       ),
+      //     ),
+      //     prefixIcon: Icon(Icons.search),
+      //   ),
+      // ),
+      //   leading: IconButton(
+      //     icon: const Icon(Icons.arrow_back),
+      //     onPressed: () {
+      //       Navigator.pop(context);
+      //     },
+      //   ),
+      //   actions: [
+      //     IconButton(icon: const Icon(Icons.notifications), onPressed: () {}),
+      //     IconButton(icon: const Icon(Icons.menu), onPressed: () {}),
+      //   ],
+      // ),
 
       // Corps de la page avec la liste des tâches (à compléter selon vos besoins)
       body: Center(
@@ -169,9 +151,9 @@ class _StateListTask extends State<ListTask> {
           child: Builder(
             builder: (context) {
               return ListView.builder(
-                itemCount: _filterListTasks.length, // Nombre de tâches à afficher
+                itemCount: tasks.length, // Nombre de tâches à afficher
                 itemBuilder: (context, index) {
-                  final item = _filterListTasks[index];
+                  final item = tasks[index];
                   return Card(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -179,11 +161,11 @@ class _StateListTask extends State<ListTask> {
                         ListTile(
                           leading: Icon(Icons.check_circle_outline),
                           title: Text(
-                            item['title'] ?? 'Pas de Titre',
+                            item.title,
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           subtitle: Text(
-                            item['description'] ?? 'Pas de Description',
+                            item.description,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           trailing: PopupMenuButton(

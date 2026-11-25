@@ -1,28 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:gestionnary_task/pages/home.dart';
 import 'package:intl/intl.dart';
 
 class AddTask extends StatefulWidget {
-  const AddTask({super.key});
+  final String onAddTask;
+
+  const AddTask({super.key, required this.onAddTask});
 
   @override
-  State<StatefulWidget> createState() => _StateAddTask();
+  State<StatefulWidget> createState() => _AddTaskState();
+
 }
 
-class _StateAddTask extends State<AddTask> {
-  final TextEditingController _titleControl = TextEditingController();
-  final TextEditingController _descriptionControl = TextEditingController();
-  // Track the selected value
-  String? _selectedValue;
+class _AddTaskState extends State<AddTask>{
 
-  final List<String> options = ['Faible', 'Moyenne', 'Élevée'];
+  
+    final TextEditingController titleControl = TextEditingController();
+    final TextEditingController descriptionControl = TextEditingController();
+    // Track the selected value
+    String? selectedValue;
 
-  final TextEditingController _selectedDate = TextEditingController();
+    final List<String> options = ['Faible', 'Moyenne', 'Élevée'];
 
-  @override
-  void dispose() {
-    _selectedDate.dispose();
-    super.dispose();
-  }
+    final TextEditingController selectedDate = TextEditingController();
+
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
@@ -34,29 +35,30 @@ class _StateAddTask extends State<AddTask> {
 
     if (pickedDate != null) {
       setState(() {
-        _selectedDate.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        selectedDate.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
 
   void _addTask() {
-    final title = _titleControl.text;
-    final description = _descriptionControl.text;
-    final propriety = _selectedValue ?? "Aucune valeur";
-    final statut = _selectedDate.text;
+    final title = titleControl.text;
+    final description = descriptionControl.text;
+    final propriety = selectedValue ?? "Aucune valeur";
+    final statut = selectedDate.text;
 
     if (title.isEmpty || description.isEmpty) {
       return;
     }
 
-    final newTask = {
-      'title': title,
-      'description': description,
-      'propriety': propriety,
-      'statut': statut,
-    };
+    final newTask =  Task(
+      id: 0, // Will be set by the parent page
+      title: title,
+      description: description,
+      propriety: bool.fromEnvironment(propriety), // Convert string to bool
+      statut: statut,
+    );
 
-    Navigator.pop<Map<String, dynamic>>(context, newTask);
+    Navigator.pop<Task>(context, newTask);
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -73,6 +75,7 @@ class _StateAddTask extends State<AddTask> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -90,7 +93,7 @@ class _StateAddTask extends State<AddTask> {
               const Text('Titre de la tâche'),
               SizedBox(height: 20),
               TextField(
-                controller: _titleControl,
+                controller: titleControl,
                 onSubmitted: (_) => _addTask(),
                 decoration: InputDecoration(
                   labelText: 'Entrez le titre',
@@ -103,7 +106,7 @@ class _StateAddTask extends State<AddTask> {
               const Text('Description de la tâche'),
               SizedBox(height: 20),
               TextField(
-                controller: _descriptionControl,
+                controller: descriptionControl,
                 onSubmitted: (_) => _addTask(),
                 decoration: InputDecoration(
                   labelText: 'Entrez la description',
@@ -118,7 +121,7 @@ class _StateAddTask extends State<AddTask> {
               DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   // 2. Set the current value shown on the button
-                  value: _selectedValue,
+                  value: selectedValue,
                   hint: const Text('Select an option'),
                   icon: const Icon(Icons.arrow_drop_down),
                   iconSize: 28,
@@ -135,9 +138,13 @@ class _StateAddTask extends State<AddTask> {
                       value: item,
                       child: Row(
                         children: [
-                          const Icon(Icons.label_outline, size: 20, color: Colors.blueAccent),
-                          const SizedBox(width: 10,),
-                          Text(item)
+                          const Icon(
+                            Icons.label_outline,
+                            size: 20,
+                            color: Colors.blueAccent,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(item),
                         ],
                       ),
                     );
@@ -145,7 +152,7 @@ class _StateAddTask extends State<AddTask> {
                   // 4. Update the state when the user selects a new item
                   onChanged: (String? newValue) {
                     setState(() {
-                      _selectedValue = newValue;
+                      selectedValue = newValue;
                     });
                   },
                 ),
@@ -158,7 +165,7 @@ class _StateAddTask extends State<AddTask> {
                 spacing: 20,
                 children: <Widget>[
                   TextField(
-                    controller: _selectedDate,
+                    controller: selectedDate,
                     readOnly: true, // Empêche l'utilisateur de taper du texte manuellement
                     decoration: const InputDecoration(
                       labelText: 'Sélectionnez une date',
@@ -174,7 +181,8 @@ class _StateAddTask extends State<AddTask> {
               ),
               SizedBox(height: 20),
               FilledButton(
-                onPressed: _addTask, // Ajouter la logique pour enregistrer la tâche
+                onPressed:
+                    _addTask, // Ajouter la logique pour enregistrer la tâche
                 child: Text('Enregistrer'),
               ),
             ],

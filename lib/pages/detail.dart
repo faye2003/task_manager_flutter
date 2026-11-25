@@ -1,6 +1,6 @@
 // import 'package:material_ui/material_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:gestionnary_task/pages/list_task.dart';
+import 'package:gestionnary_task/pages/home.dart';
 
 class DetailTaskPage extends StatelessWidget {
 
@@ -22,7 +22,7 @@ class DetailTaskPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              list.titre,
+              list.title,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             SizedBox(height: 20),
@@ -32,7 +32,7 @@ class DetailTaskPage extends StatelessWidget {
             ),
             SizedBox(height: 20),
             Text(
-              list.propriety,
+              list.title,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             SizedBox(height: 20),

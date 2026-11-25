@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:gestionnary_task/pages/home.dart';
 import 'package:intl/intl.dart';
 
 class EditTask extends StatefulWidget {
   const EditTask({super.key, required this.task});
-  final Map<String, dynamic> task;
+  final Task task;
 
   @override
   State<StatefulWidget> createState() => _StateEditTask();
@@ -42,11 +43,13 @@ class _StateEditTask extends State<EditTask> {
 
   void _editTask() {
     // Create a new map with updated values while preserving the original ID/metadata
-    final updatedTask = Map<String, dynamic>.from(widget.task);
-    updatedTask['title'] = _titleControl.text;
-    updatedTask['description'] = _descriptionControl.text;
-    updatedTask['propriety'] = _selectedValue ?? "Aucune valeur";
-    updatedTask['statut'] = _selectedDate.text;
+    final updatedTask = Task(
+      id: widget.task.id,
+      title: _titleControl.text,
+      description: _descriptionControl.text,
+      propriety: widget.task.propriety,
+      statut: _selectedDate.text,
+    );
 
     // Pop and return the updated map back to the previous screen
     Navigator.pop(context, updatedTask);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gestionnary_task/pages/add_task.dart';
 // import 'package:gestionnary_task/pages/detail.dart';
 import 'package:gestionnary_task/pages/edit.dart';
+import 'package:gestionnary_task/pages/new.dart';
 
 enum Actions { delete, edit, share, archive, more }
 
@@ -51,7 +52,7 @@ class _StateListTask extends State<ListTask> {
     final result = await Navigator.push<Map<String, dynamic>>(
       context,
       MaterialPageRoute<Map<String, dynamic>>(
-        builder: (context) => const AddTask(),
+        builder: (context) => const HomePage(),
       ),
     );
 
@@ -70,7 +71,7 @@ class _StateListTask extends State<ListTask> {
   ) async {
     final updatedTask = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => EditTask(task: taskToEdit)),
+      MaterialPageRoute(builder: (context) => HomePage()) //EditTask(task: taskToEdit)),
     );
 
     // Check if a result was returned
