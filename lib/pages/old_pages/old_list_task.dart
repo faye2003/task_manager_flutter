@@ -1,8 +1,7 @@
 // import 'package:material_ui/material_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:gestionnary_task/pages/add_task.dart';
+import 'package:gestionnary_task/widgets/task_form_add.dart';
 // import 'package:gestionnary_task/pages/detail.dart';
-import 'package:gestionnary_task/pages/edit.dart';
 import 'package:gestionnary_task/pages/new.dart';
 
 enum Actions { delete, edit, share, archive, more }

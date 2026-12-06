@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:gestionnary_task/pages/formulaire.dart';
-import 'package:gestionnary_task/pages/login.dart';
-import 'package:gestionnary_task/pages/register.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gestionnary_task/pages/old_pages/formulaire.dart';
+import 'package:gestionnary_task/auth/login.dart';
+import 'package:gestionnary_task/auth/register.dart';
+import 'package:gestionnary_task/pages/old_pages/task_page.dart';
 // import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'pages/home.dart';
-import 'pages/list_task.dart';
+// import 'widgets/task_list.dart';
 
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    const ProviderScope(child: MyApp())
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -24,8 +28,8 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.red,
-          brightness: Brightness.light,
+          seedColor: const Color(0xFF635BFF),
+          brightness: Brightness.dark,
         ),
         textTheme: TextTheme(
           displayLarge: const TextStyle(
@@ -50,6 +54,7 @@ class MyApp extends StatelessWidget {
           
         // ),
         '/test' : (context) => MyCustomForm(),
+        '/count' : (context) => TaskHomeScreen(),
       },
     );
   }

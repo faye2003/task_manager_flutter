@@ -7,7 +7,6 @@ class ListTask extends StatelessWidget {
   final List<Task> tasks;
   final Function() _openAddPage;
   final Function(Task) onToggleStatus;
-  final Function() _filterTask;
   final Function(int) _deleteTask;
   final Function(Task, int) _navigateToEditTask;
 
@@ -16,134 +15,22 @@ class ListTask extends StatelessWidget {
     required this.tasks,
     required this._openAddPage,
     required this.onToggleStatus,
-    required this._filterTask,
     required this._deleteTask,
     required this._navigateToEditTask,
   });
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController _searchText = TextEditingController();
-
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        // Élimine l'espace par défaut à gauche pour aligner parfaitement l'avatar
-        titleSpacing: 16,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 12.0),
-          child: CircleAvatar(
-            radius: 18,
-            backgroundColor: Colors.grey[300],
-            backgroundImage: const NetworkImage('https://unsplash.com'),
-          ),
-        ),// Espace entre l'avatar et la barre de recherche
-        title: SizedBox(
-          height: 40,
-          child: SearchBar(
-            controller: _searchText,
-            hintText: 'Recherche',
-            hintStyle: WidgetStateProperty.all(
-              TextStyle(color: Colors.grey[600], fontSize: 15),
-            ),
-            backgroundColor: WidgetStateProperty.all(
-              const Color(0xFFEDF3F8),
-            ), // Fond bleuté/gris LinkedIn
-            elevation: WidgetStateProperty.all(0),
-            shape: WidgetStateProperty.all(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(
-                  12.0,
-                ), // Coins légèrement arrondis typiques de LinkedIn
-              ),
-            ),
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: Icon(Icons.search, color: Colors.grey[700], size: 20),
-            ),
-            trailing: [
-              IconButton(
-                icon: Icon(
-                  Icons.qr_code_scanner,
-                  color: Colors.grey[700],
-                  size: 20,
-                ),
-                onPressed: () {
-                  // Action pour scanner un QR code
-                },
-              ),
-            ],
-            onTap: () {
-              // Ouvrir l'historique ou la page complète de recherche
-            },
-          ),
+    if (tasks.isEmpty) {
+      return Scaffold(
+        body: Center(child: Text("Aucune tâche trouvée.")),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _openAddPage,
+          child: const Icon(Icons.add),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              color: Color(0xFF5E5E5E),
-            ),
-            onPressed: () {
-              // Action de messagerie
-            },
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      // appBar: AppBar(
-      //   elevation: 4,
-      //   title: SearchBar(
-      //     controller: _searchText,
-      //     onSubmitted: (_) => _filterTask(),
-      //     hintText: 'Rechercher une technologie...',
-      //     hintStyle: WidgetStateProperty.all(
-      //       const TextStyle(color: Colors.grey),
-      //     ),
-      //     leading: const Icon(Icons.search, color: Colors.blueAccent),
-      //     trailing: [
-      //       if (_searchText.text.isNotEmpty)
-      //         IconButton(
-      //           icon: const Icon(Icons.clear),
-      //           onPressed: () => _searchText.clear(),
-      //         ),
-      //     ],
-      // padding: const WidgetStatePropertyAll<EdgeInsets>(
-      //   EdgeInsets.symmetric(horizontal: 16.0),
-      // ),
-      // elevation: WidgetStateProperty.all(2.0),
-      // backgroundColor: WidgetStateProperty.all(Colors.white),
-      // shape: WidgetStateProperty.all(
-      //   RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-      // ),
-      // ),
-      // title: TextField(
-      //   controller: _searchText,
-      //   onSubmitted: (_) => _filterTask(),
-      //   decoration: InputDecoration(
-      //     labelText: 'Rechercher une tâche',
-      //     border: OutlineInputBorder(
-      //       borderRadius: BorderRadius.all(Radius.circular(20)),
-      //       borderSide: BorderSide(
-      //         color: Theme.of(context).colorScheme.onSecondary,
-      //       ),
-      //     ),
-      //     prefixIcon: Icon(Icons.search),
-      //   ),
-      // ),
-      //   leading: IconButton(
-      //     icon: const Icon(Icons.arrow_back),
-      //     onPressed: () {
-      //       Navigator.pop(context);
-      //     },
-      //   ),
-      //   actions: [
-      //     IconButton(icon: const Icon(Icons.notifications), onPressed: () {}),
-      //     IconButton(icon: const Icon(Icons.menu), onPressed: () {}),
-      //   ],
-      // ),
-
+      );
+    }
+    return Scaffold(
       // Corps de la page avec la liste des tâches (à compléter selon vos besoins)
       body: Center(
         child: Padding(
@@ -159,7 +46,10 @@ class ListTask extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         ListTile(
-                          leading: Icon(Icons.check_circle_outline),
+                          leading: Checkbox(
+                            value: item.propriety,
+                            onChanged: (_) => onToggleStatus(item),
+                          ),
                           title: Text(
                             item.title,
                             style: Theme.of(context).textTheme.bodyMedium,
@@ -197,17 +87,6 @@ class ListTask extends StatelessWidget {
                                                 _deleteTask(index);
                                                 Navigator.pop(context, 'OK');
                                                 ScaffoldMessenger.of(context)
-                                                  // .showSnackBar(
-                                                  //   SnackBar(
-                                                  //     content: const Text(
-                                                  //       'Tâche supprimée !',
-                                                  //     ),
-                                                  //     action: SnackBarAction(
-                                                  //       label: 'Fermer',
-                                                  //       onPressed: () {},
-                                                  //     ),
-                                                  //   ),
-                                                  // );
                                                   ..hideCurrentSnackBar()
                                                   ..showSnackBar(
                                                     SnackBar(
@@ -219,7 +98,7 @@ class ListTask extends StatelessWidget {
                                                       behavior: SnackBarBehavior
                                                           .fixed,
                                                       duration: const Duration(
-                                                        seconds: 3,
+                                                        seconds: 1,
                                                       ),
                                                       // action: SnackBarAction(label: 'Fermer', onPressed: () {}),
                                                     ),
@@ -237,8 +116,10 @@ class ListTask extends StatelessWidget {
                                 onTap: () => _navigateToEditTask(item, index),
                                 child: Text('Modifier'),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: Actions.share,
+                                onTap: () =>
+                                    Navigator.pushNamed(context, '/count'),
                                 child: Text('Partager'),
                               ),
                               const PopupMenuItem(
