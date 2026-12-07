@@ -1,6 +1,6 @@
 // import 'package:material_ui/material_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:gestionnary_task/pages/home.dart';
+import 'package:gestionnary_task/models/task.dart';
 
 class DetailTaskPage extends StatelessWidget {
 

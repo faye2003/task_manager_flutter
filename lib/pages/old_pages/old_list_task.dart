@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:gestionnary_task/widgets/task_form_add.dart';
 // import 'package:gestionnary_task/pages/detail.dart';
-import 'package:gestionnary_task/pages/new.dart';
+import 'package:gestionnary_task/pages/tests/new.dart';
 
 enum Actions { delete, edit, share, archive, more }
 

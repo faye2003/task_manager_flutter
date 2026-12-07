@@ -1,24 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gestionnary_task/models/task.dart';
 import 'package:gestionnary_task/widgets/task_form_add.dart';
 import 'package:gestionnary_task/widgets/task_form_update.dart';
 import 'package:gestionnary_task/widgets/task_list.dart';
 import '../widgets/task_filter.dart';
-
-class Task {
-  final int id;
-  String title;
-  String description;
-  String statut;
-  bool propriety;
-
-  Task({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.statut,
-    this.propriety = false,
-  });
-}
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -67,14 +52,14 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   // 3. Fonctions de manipulation des données (à transmettre aux enfants)
-  void _addTask(String title) {
-    if (title.trim().isEmpty) return;
-    setState(() {
-      _tasks.add(
-        Task(id: _tasks.length + 1, title: title, description: '', statut: ''),
-      );
-    });
-  }
+  // void _addTask(String title) {
+  //   if (title.trim().isEmpty) return;
+  //   setState(() {
+  //     _tasks.add(
+  //       Task(id: _tasks.length + 1, title: title, description: '', statut: ''),
+  //     );
+  //   });
+  // }
 
   void _toggleTaskStatus(int globalIndex) {
     setState(() {

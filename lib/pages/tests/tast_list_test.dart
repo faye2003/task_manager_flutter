@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gestionnary_task/pages/new.dart';
+import 'package:gestionnary_task/pages/tests/new.dart';
 
 class TaskList extends StatelessWidget {
   final List<Task> tasks; // Reçoit uniquement les tâches à afficher
